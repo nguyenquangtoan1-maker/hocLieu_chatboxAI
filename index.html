@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Góc Học Tập Thông Minh - AI Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { 
+            --main: #6c5ce7; 
+            --ai-bg: #f1f2f6; 
+            --user-bg: #74b9ff; 
+            --bg-gradient: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            background: var(--bg-gradient); 
+            min-height: 100vh; margin: 0; padding: 15px; 
+            display: flex; flex-direction: column; align-items: center; 
+        }
+
+        .container { 
+            max-width: 650px; width: 100%; 
+            background: rgba(255, 255, 255, 0.95); 
+            padding: 25px 20px; border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; 
+        }
+
+        .header img { 
+            width: 70px; height: 70px; border-radius: 50%; 
+            border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+        }
+
+        h1 { color: #2d3436; margin: 10px 0 5px; font-size: 22px; }
+        p.subtitle { color: #636e72; font-size: 14px; margin-bottom: 20px; font-weight: bold; }
+        
+        /* --- CHATBOX AI --- */
+        .chat-container {
+            background: white; border-radius: 15px; border: 2px solid #dfe6e9;
+            margin-bottom: 25px; display: flex; flex-direction: column;
+            height: 380px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .chat-header { background: var(--main); color: white; padding: 12px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+        .chat-box { 
+            flex: 1; padding: 15px; overflow-y: auto; 
+            display: flex; flex-direction: column; gap: 10px; text-align: left;
+        }
+        .msg { max-width: 85%; padding: 10px 15px; border-radius: 15px; font-size: 14px; line-height: 1.5; }
+        .ai-msg { background: var(--ai-bg); color: #2d3436; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .user-msg { background: var(--user-bg); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        
+        .chat-input-area { display: flex; padding: 10px; border-top: 1px solid #dfe6e9; background: #fafafa; }
+        .chat-input-area input { flex: 1; padding: 10px 15px; border: 1px solid #ddd; border-radius: 20px; outline: none; }
+        .chat-input-area button { 
+            background: var(--main); color: white; border: none; border-radius: 50%; 
+            width: 40px; height: 40px; margin-left: 8px; cursor: pointer; 
+        }
+
+        /* --- THƯ VIỆN HỌC LIỆU --- */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .card { 
+            background: white; padding: 15px; border-radius: 12px; cursor: pointer;
+            text-decoration: none; color: #2d3436; font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: 0.2s;
+            display: flex; flex-direction: column; align-items: center; border: 1px solid #eee;
+        }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(0,0,0,0.1); }
+        .card i { font-size: 28px; margin-bottom: 8px; }
+        
+        /* Nội dung chi tiết học liệu */
+        #learning-content { display: none; text-align: left; animation: fadeIn 0.4s; }
+        .content-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 2px solid #f1f2f6; padding-bottom: 10px; }
+        .btn-back { cursor: pointer; color: var(--main); font-weight: bold; font-size: 14px; }
+        
+        .lesson-group { margin-bottom: 20px; }
+        .class-badge { background: var(--main); color: white; padding: 2px 10px; border-radius: 10px; font-size: 12px; margin-bottom: 5px; display: inline-block; }
+        .lesson-item { background: #f8f9fa; padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--main); font-size: 14px; }
+
+        .c-toan { color: #0984e3; } .c-van { color: #d63031; } .c-anh { color: #00b894; } 
+        .c-khtn { color: #00cec9; } .c-lsdl { color: #fdcb6e; } .c-tin { color: #6c5ce7; }
+        
+        .typing { font-style: italic; color: #b2bec3; font-size: 13px; display: none; padding: 5px 15px; text-align: left; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <img src="https://cdn-icons-png.flaticon.com/512/4333/4333609.png" alt="Avatar">
+        <h1>Góc Học Tập Thông Minh</h1>
+        <p class="subtitle">Trợ lý AI & Tài liệu lớp 6-9</p>
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-header"><i class="fas fa-robot"></i> Trợ lý học tập AI</div>
+        <div class="chat-box" id="chat-box">
+            <div class="msg ai-msg">Chào bạn! Mình có thể giúp bạn giải bài tập lớp 6, 7, 8, 9. Bạn muốn hỏi gì nào?</div>
+        </div>
+        <div class="typing" id="typing-indicator">AI đang suy nghĩ...</div>
+        <div class="chat-input-area">
+            <input type="text" id="user-input" placeholder="Hỏi AI về bài tập..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <div id="library-section">
+        <h3 style="text-align: left; color: #2d3436; margin-bottom: 15px; font-size: 18px;">📚 Thư viện kiến thức trọng tâm</h3>
+        
+        <div class="grid" id="main-grid">
+            <div class="card c-toan" onclick="showSubject('toan')"><i class="fas fa-calculator"></i>Toán Học</div>
+            <div class="card c-van" onclick="showSubject('van')"><i class="fas fa-book-open"></i>Ngữ Văn</div>
+            <div class="card c-anh" onclick="showSubject('anh')"><i class="fas fa-language"></i>Tiếng Anh</div>
+            <div class="card c-khtn" onclick="showSubject('khtn')"><i class="fas fa-flask"></i>KHTN</div>
+            <div class="card c-lsdl" onclick="showSubject('lsdl')"><i class="fas fa-globe-asia"></i>Sử & Địa</div>
+            <div class="card c-tin" onclick="showSubject('tin')"><i class="fas fa-laptop-code"></i>Tin học</div>
+        </div>
+
+        <div id="learning-content">
+            <div class="content-header">
+                <h3 id="subject-title" style="margin:0; color: var(--main); font-size: 18px;"></h3>
+                <span class="btn-back" onclick="closeContent()"><i class="fas fa-arrow-left"></i> Quay lại</span>
+            </div>
+            <div id="subject-detail"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Cấu hình API
+    const API_KEY = "AIzaSyBB_4cItVaDiMIooHgfTcNZv6SwogfN_pQ"; 
+    const MODEL_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+
+    const chatBox = document.getElementById("chat-box");
+    const userInput = document.getElementById("user-input");
+    const typingIndicator = document.getElementById("typing-indicator");
+
+    // 1. CHỨC NĂNG CHAT AI
+    async function sendMessage() {
+        const text = userInput.value.trim();
+        if (!text) return;
+        appendMessage(text, "user-msg");
+        userInput.value = "";
+        typingIndicator.style.display = "block";
+        try {
+            const response = await fetch(MODEL_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: "Bạn là trợ lý giáo viên cho học sinh THCS. Hãy trả lời câu hỏi sau ngắn gọn: " + text }] }]
+                })
+            });
+            const data = await response.json();
+            typingIndicator.style.display = "none";
+            if (data.candidates) {
+                appendMessage(data.candidates[0].content.parts[0].text, "ai-msg");
+            }
+        } catch (e) {
+            typingIndicator.style.display = "none";
+            appendMessage("Lỗi kết nối API!", "ai-msg");
+        }
+    }
+
+    function appendMessage(text, className) {
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `msg ${className}`;
+        msgDiv.innerHTML = text.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // 2. DỮ LIỆU HỌC LIỆU 4 LỚP
+    const subjectData = {
+        'toan': {
+            title: 'Toán Học (6-9)',
+            content: `
+                <div class="lesson-group"><span class="class-badge">Lớp 6</span><div class="lesson-item"><b>Số học:</b> Tập hợp số tự nhiên, Ước chung và Bội chung lớn nhất.</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 7</span><div class="lesson-item"><b>Hình học:</b> Các trường hợp bằng nhau của tam giác (c.c.c, c.g.c, g.c.g).</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 8</span><div class="lesson-item"><b>Đại số:</b> 7 hằng đẳng thức đáng nhớ và Phân tích đa thức thành nhân tử.</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 9</span><div class="lesson-item"><b>Hệ thức lượng:</b> Sin, Cos, Tan và Hệ thức lượng trong tam giác vuông.</div></div>`
+        },
+        'van': {
+            title: 'Ngữ Văn (6-9)',
+            content: `
+                <div class="lesson-group"><span class="class-badge">Lớp 6</span><div class="lesson-item"><b>Truyền thuyết:</b> Ý nghĩa hình tượng Thánh Gióng và Sơn Tinh - Thủy Tinh.</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 7</span><div class="lesson-item"><b>Nghị luận:</b> Cách lập luận và dẫn chứng trong văn nghị luận xã hội.</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 8</span><div class="lesson-item"><b>Truyện hiện đại:</b> Phân tích nhân vật Lão Hạc (Nam Cao) và chị Dậu.</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 9</span><div class="lesson-item"><b>Thơ:</b> Hình tượng người lính trong bài "Đồng chí" và "Tiểu đội xe không kính".</div></div>`
+        },
+        'anh': {
+            title: 'Tiếng Anh (6-9)',
+            content: `
+                <div class="lesson-group"><span class="class-badge">Lớp 6</span><div class="lesson-item"><b>Ngữ pháp:</b> Thì Hiện tại đơn và Hiện tại tiếp diễn (Simple Present vs Continuous).</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 7</span><div class="lesson-item"><b>Cấu trúc:</b> Cách dùng "How much/How many" và câu lời mời "Would you like...".</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 8</span><div class="lesson-item"><b>Câu bị động:</b> Passive Voice ở các thì cơ bản.</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 9</span><div class="lesson-item"><b>Mệnh đề quan hệ:</b> Cách sử dụng Who, Whom, Which, That.</div></div>`
+        },
+        'khtn': {
+            title: 'Khoa học Tự nhiên (6-9)',
+            content: `
+                <div class="lesson-group"><span class="class-badge">Lớp 6</span><div class="lesson-item"><b>Sinh học:</b> Tế bào - Đơn vị cơ sở của sự sống.</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 7</span><div class="lesson-item"><b>Vật lý:</b> Tốc độ chuyển động và Âm thanh (Sóng âm).</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 8</span><div class="lesson-item"><b>Hóa học:</b> Mol, Tỉ khối chất khí và Định luật bảo toàn khối lượng.</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 9</span><div class="lesson-item"><b>Di truyền:</b> Các quy luật của Men-đen và cấu trúc ADN.</div></div>`
+        },
+        'lsdl': {
+            title: 'Sử & Địa (6-9)',
+            content: `
+                <div class="lesson-group"><span class="class-badge">Lớp 6</span><div class="lesson-item"><b>Lịch sử:</b> Sự xuất hiện của loài người và các quốc gia cổ đại.</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 7</span><div class="lesson-item"><b>Địa lý:</b> Đặc điểm dân cư và kinh tế khu vực Châu Âu, Châu Á.</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 8</span><div class="lesson-item"><b>Lịch sử:</b> Phong trào Cần Vương và cuộc khởi nghĩa Yên Thế.</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 9</span><div class="lesson-item"><b>Địa lý:</b> Các vùng kinh tế trọng điểm tại Việt Nam.</div></div>`
+        },
+        'tin': {
+            title: 'Tin học (6-9)',
+            content: `
+                <div class="lesson-group"><span class="class-badge">Lớp 6</span><div class="lesson-item"><b>Cơ bản:</b> Phần cứng, phần mềm và cách tổ chức lưu trữ dữ liệu.</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 7</span><div class="lesson-item"><b>Bảng tính:</b> Làm quen với Excel và các hàm cơ bản Sum, Average.</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 8</span><div class="lesson-item"><b>Lập trình:</b> Tư duy thuật toán qua Scratch hoặc Python cơ bản.</div></div>
+                <div class="lesson-group"><span class="class-badge">Lớp 9</span><div class="lesson-item"><b>Đồ họa:</b> Thiết kế bài trình chiếu và biên tập video đơn giản.</div></div>`
+        }
+    };
+
+    function showSubject(id) {
+        const data = subjectData[id];
+        if (data) {
+            document.getElementById('main-grid').style.display = 'none';
+            document.getElementById('learning-content').style.display = 'block';
+            document.getElementById('subject-title').innerText = data.title;
+            document.getElementById('subject-detail').innerHTML = data.content;
+        }
+    }
+
+    function closeContent() {
+        document.getElementById('main-grid').style.display = 'grid';
+        document.getElementById('learning-content').style.display = 'none';
+    }
+</script>
+</body>
+</html>
